@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Experts Infra — Elite Sports Infrastructure</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #050d1a;
+    --navy-mid: #0a1628;
+    --navy-light: #0f2040;
+    --electric: #0a84ff;
+    --electric-bright: #38b6ff;
+    --neon: #00f5c4;
+    --graphite: #1e2635;
+    --graphite-light: #2e3a4e;
+    --turf: #1db954;
+    --turf-bright: #00e676;
+    --white: #f0f4ff;
+    --muted: #7a8ba8;
+    --gold: #f5c842;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--neon);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1.5px solid var(--electric);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s, border-color 0.3s;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--electric); border-radius: 2px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 5%;
+    background: linear-gradient(to bottom, rgba(5,13,26,0.95), transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(10,132,255,0.1);
+    transition: all 0.3s;
+  }
+  nav.scrolled {
+    background: rgba(5,13,26,0.98);
+    border-bottom-color: rgba(10,132,255,0.25);
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 0.75rem;
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--electric), var(--neon));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    color: var(--navy);
+    font-weight: 900;
+    box-shadow: 0 0 20px rgba(10,132,255,0.4);
+  }
+  .logo-text { line-height: 1.1; }
+  .logo-text span:first-child {
+    display: block;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    color: var(--white);
+  }
+  .logo-text span:last-child {
+    display: block;
+    font-size: 0.6rem;
+    letter-spacing: 4px;
+    color: var(--neon);
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex; align-items: center; gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: var(--neon);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--electric), var(--neon));
+    color: var(--navy) !important;
+    padding: 0.6rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 700 !important;
+    letter-spacing: 1px !important;
+    transition: all 0.3s !important;
+    box-shadow: 0 0 20px rgba(10,132,255,0.3);
+  }
+  .nav-cta::after { display: none !important; }
+  .nav-cta:hover {
+    box-shadow: 0 0 35px rgba(10,132,255,0.6) !important;
+    transform: translateY(-1px);
+    color: var(--navy) !important;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex; align-items: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 40%, rgba(10,132,255,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 20% 70%, rgba(0,245,196,0.07) 0%, transparent 50%),
+      linear-gradient(180deg, var(--navy) 0%, #020810 100%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(10,132,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(10,132,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+  .hero-track-lines {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 40%;
+    background: repeating-linear-gradient(
+      to right,
+      transparent,
+      transparent 10%,
+      rgba(10,132,255,0.06) 10%,
+      rgba(10,132,255,0.06) 10.5%
+    );
+    mask-image: linear-gradient(to top, black, transparent);
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 5%;
+    max-width: 900px;
+    padding-top: 6rem;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(10,132,255,0.1);
+    border: 1px solid rgba(10,132,255,0.3);
+    padding: 0.4rem 1.2rem;
+    border-radius: 50px;
+    font-size: 0.72rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--electric-bright);
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.8s ease both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--neon);
+    border-radius: 50%;
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.5); }
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.8s 0.2s ease both;
+  }
+  .hero-title .line-1 { display: block; color: var(--white); }
+  .hero-title .line-2 {
+    display: block;
+    background: linear-gradient(90deg, var(--electric), var(--neon));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-title .line-3 {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255,255,255,0.2);
+  }
+
+  .hero-sub {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 500px;
+    margin-bottom: 2.5rem;
+    animation: fadeSlideUp 0.8s 0.4s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; align-items: center;
+    animation: fadeSlideUp 0.8s 0.6s ease both;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--electric), #0066cc);
+    color: var(--white);
+    padding: 0.9rem 2.5rem;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(10,132,255,0.35);
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--neon), var(--electric));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(10,132,255,0.5); }
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-ghost {
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 0.9rem 2rem;
+    border-radius: 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: none;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    transition: all 0.3s;
+  }
+  .btn-ghost:hover {
+    border-color: var(--neon);
+    color: var(--neon);
+    background: rgba(0,245,196,0.05);
+  }
+
+  .hero-stats {
+    position: absolute; right: 5%; bottom: 15%;
+    display: flex; flex-direction: column; gap: 1.5rem;
+    animation: fadeSlideLeft 0.8s 0.8s ease both;
+  }
+  .hero-stat {
+    text-align: right;
+    border-right: 2px solid var(--electric);
+    padding-right: 1.2rem;
+  }
+  .hero-stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--electric), var(--neon));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    animation: fadeIn 1s 1.2s ease both;
+  }
+  .hero-scroll span {
+    font-size: 0.6rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--electric), transparent);
+    animation: scrollAnim 2s ease infinite;
+  }
+  @keyframes scrollAnim {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeSlideLeft {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* SECTION SHARED */
+  section { padding: 8rem 5%; }
+  .section-label {
+    display: inline-flex; align-items: center; gap: 0.8rem;
+    font-size: 0.65rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--neon);
+    margin-bottom: 1.2rem;
+  }
+  .section-label::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--neon);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+  }
+  .section-title em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--electric), var(--neon));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .section-desc {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    max-width: 560px;
+  }
+
+  /* REVEAL ANIMATIONS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(50px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* MARQUEE */
+  .marquee-strip {
+    background: linear-gradient(90deg, var(--graphite), var(--graphite-light));
+    border-top: 1px solid rgba(10,132,255,0.15);
+    border-bottom: 1px solid rgba(10,132,255,0.15);
+    padding: 1rem 0;
+    overflow: hidden;
+  }
+  .marquee-track {
+    display: flex; gap: 3rem;
+    animation: marquee 25s linear infinite;
+    width: max-content;
+  }
+  .marquee-item {
+    display: flex; align-items: center; gap: 1rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 4px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .marquee-item svg { color: var(--neon); flex-shrink: 0; }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* SERVICES */
+  #services { background: var(--navy); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+  .service-card {
+    background: var(--graphite);
+    border: 1px solid rgba(10,132,255,0.1);
+    border-radius: 20px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(10,132,255,0.06), rgba(0,245,196,0.03));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .service-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(10,132,255,0.4);
+    box-shadow: 0 20px 60px rgba(10,132,255,0.15);
+  }
+  .service-card:hover::before { opacity: 1; }
+  .service-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.5rem;
+    font-size: 1.6rem;
+    position: relative;
+  }
+  .service-icon::after {
+    content: '';
+    position: absolute; inset: -4px;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: border-color 0.3s;
+  }
+  .service-card:hover .service-icon::after { border-color: var(--electric); }
+  .service-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    margin-bottom: 0.75rem;
+    color: var(--white);
+  }
+  .service-desc {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  .service-tags {
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .tag {
+    background: rgba(10,132,255,0.1);
+    border: 1px solid rgba(10,132,255,0.2);
+    color: var(--electric-bright);
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    padding: 0.25rem 0.7rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .service-arrow {
+    position: absolute; bottom: 2rem; right: 2rem;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+  .service-card:hover .service-arrow {
+    background: var(--electric);
+    border-color: var(--electric);
+    color: var(--white);
+    transform: rotate(45deg);
+  }
+
+  /* STATS */
+  #stats {
+    background: linear-gradient(135deg, var(--navy-mid), var(--graphite));
+    position: relative;
+    overflow: hidden;
+  }
+  #stats::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(10,132,255,0.08), transparent);
+  }
+  .stats-inner {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(10,132,255,0.15);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-box::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--electric), var(--neon));
+    transform: scaleX(0);
+    transition: transform 0.4s;
+  }
+  .stat-box:hover::before { transform: scaleX(1); }
+  .stat-box:hover {
+    border-color: rgba(10,132,255,0.35);
+    box-shadow: 0 10px 40px rgba(10,132,255,0.1);
+    transform: translateY(-4px);
+  }
+  .stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--electric), var(--neon));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  .stat-unit {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: var(--neon);
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* PROJECTS */
+  #projects { background: var(--navy); }
+  .projects-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 4rem;
+    flex-wrap: wrap; gap: 2rem;
+  }
+  .project-filters {
+    display: flex; gap: 0.75rem; flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+    padding: 0.5rem 1.2rem;
+    border-radius: 50px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 1px;
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--electric);
+    border-color: var(--electric);
+    color: var(--white);
+  }
+
+  .projects-masonry {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto;
+    gap: 1.5rem;
+  }
+  .proj-card {
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    cursor: none;
+    min-height: 300px;
+  }
+  .proj-card:nth-child(1) { grid-column: span 7; grid-row: span 2; min-height: 500px; }
+  .proj-card:nth-child(2) { grid-column: span 5; }
+  .proj-card:nth-child(3) { grid-column: span 5; }
+  .proj-card:nth-child(4) { grid-column: span 4; }
+  .proj-card:nth-child(5) { grid-column: span 4; }
+  .proj-card:nth-child(6) { grid-column: span 4; }
+
+  .proj-bg {
+    position: absolute; inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.6s ease;
+  }
+  .proj-card:hover .proj-bg { transform: scale(1.08); }
+
+  .proj-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(5,13,26,0.95) 0%, rgba(5,13,26,0.3) 50%, transparent 100%);
+    transition: background 0.4s;
+  }
+  .proj-card:hover .proj-overlay {
+    background: linear-gradient(to top, rgba(5,13,26,0.97) 0%, rgba(5,13,26,0.5) 60%, rgba(10,132,255,0.1) 100%);
+  }
+
+  .proj-content {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 2rem;
+    transform: translateY(0);
+    transition: transform 0.4s;
+  }
+  .proj-category {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--neon);
+    margin-bottom: 0.5rem;
+  }
+  .proj-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+  .proj-loc {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .proj-details {
+    margin-top: 1rem;
+    display: flex; gap: 1rem;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.4s 0.1s, transform 0.4s 0.1s;
+  }
+  .proj-card:hover .proj-details {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .proj-tag {
+    background: rgba(10,132,255,0.2);
+    border: 1px solid rgba(10,132,255,0.3);
+    color: var(--electric-bright);
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .proj-glow {
+    position: absolute; inset: 0;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    transition: border-color 0.4s, box-shadow 0.4s;
+  }
+  .proj-card:hover .proj-glow {
+    border-color: rgba(10,132,255,0.3);
+    box-shadow: 0 0 40px rgba(10,132,255,0.15);
+  }
+
+  /* PROCESS */
+  #process {
+    background: linear-gradient(180deg, var(--navy) 0%, var(--navy-mid) 100%);
+    position: relative;
+  }
+  .process-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+    margin-top: 4rem;
+  }
+  .process-steps { display: flex; flex-direction: column; gap: 0; }
+  .step-item {
+    display: flex; gap: 1.5rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    cursor: none;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .step-item:hover { padding-left: 0.5rem; }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: rgba(10,132,255,0.15);
+    line-height: 1;
+    min-width: 60px;
+    transition: color 0.3s;
+  }
+  .step-item:hover .step-num { color: rgba(10,132,255,0.5); }
+  .step-body {}
+  .step-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+    transition: color 0.3s;
+  }
+  .step-item:hover .step-name { color: var(--electric-bright); }
+  .step-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .process-visual {
+    position: sticky; top: 8rem;
+    height: 500px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--graphite);
+    border: 1px solid rgba(10,132,255,0.15);
+  }
+  .process-viz-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    background:
+      radial-gradient(circle at 30% 40%, rgba(10,132,255,0.12), transparent 60%),
+      radial-gradient(circle at 70% 70%, rgba(0,245,196,0.08), transparent 50%),
+      var(--graphite);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .viz-court {
+    width: 80%; height: 75%;
+    border: 2px solid rgba(10,132,255,0.3);
+    border-radius: 8px;
+    position: relative;
+  }
+  .viz-court::before {
+    content: '';
+    position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 1px;
+    background: rgba(10,132,255,0.3);
+  }
+  .viz-court::after {
+    content: '';
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px; height: 80px;
+    border: 2px solid rgba(10,132,255,0.3);
+    border-radius: 50%;
+  }
+  .viz-circle-large {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 200px; height: 200px;
+    border: 1px solid rgba(0,245,196,0.15);
+    border-radius: 50%;
+    animation: rotate 20s linear infinite;
+  }
+  .viz-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    background: var(--neon);
+    border-radius: 50%;
+    top: -4px; left: 50%; transform: translateX(-50%);
+    box-shadow: 0 0 10px var(--neon);
+  }
+  @keyframes rotate {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  /* TESTIMONIALS */
+  #testimonials {
+    background: var(--navy-mid);
+    position: relative;
+    overflow: hidden;
+  }
+  #testimonials::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(10,132,255,0.06), transparent 70%);
+  }
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+  .testi-card {
+    background: var(--graphite);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s, border-color 0.4s, box-shadow 0.4s;
+  }
+  .testi-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(10,132,255,0.25);
+    box-shadow: 0 15px 50px rgba(10,132,255,0.1);
+  }
+  .testi-quote {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    line-height: 0.6;
+    color: rgba(10,132,255,0.15);
+    margin-bottom: 1rem;
+  }
+  .testi-text {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+  .testi-author {
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .testi-avatar {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--electric), var(--neon));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    color: var(--navy);
+    flex-shrink: 0;
+  }
+  .testi-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--white);
+  }
+  .testi-role {
+    font-size: 0.75rem;
+    color: var(--neon);
+  }
+  .testi-stars {
+    position: absolute; top: 2rem; right: 2rem;
+    color: var(--gold);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+  }
+
+  /* CTA */
+  #cta {
+    background: var(--navy);
+    padding: 6rem 5%;
+  }
+  .cta-box {
+    background: linear-gradient(135deg, var(--graphite) 0%, var(--navy-light) 100%);
+    border: 1px solid rgba(10,132,255,0.2);
+    border-radius: 30px;
+    padding: 6rem 8%;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%; transform: translateX(-50%);
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(10,132,255,0.1), transparent 70%);
+  }
+  .cta-box::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--electric), var(--neon), transparent);
+  }
+  .cta-box * { position: relative; z-index: 1; }
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 6rem);
+    letter-spacing: 3px;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+  }
+  .cta-title em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--electric), var(--neon));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .cta-desc {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer {
+    background: var(--navy);
+    border-top: 1px solid rgba(10,132,255,0.1);
+    padding: 5rem 5% 2rem;
+  }
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 4rem;
+  }
+  .footer-brand p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.8;
+    margin-top: 1rem;
+    max-width: 280px;
+  }
+  .footer-socials {
+    display: flex; gap: 0.75rem; margin-top: 1.5rem;
+  }
+  .social-btn {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    background: var(--graphite);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: none;
+  }
+  .social-btn:hover {
+    background: var(--electric);
+    border-color: var(--electric);
+    color: var(--white);
+    box-shadow: 0 0 15px rgba(10,132,255,0.4);
+  }
+  .footer-col h4 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: 0.75rem; }
+  .footer-col a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.85rem;
+    transition: color 0.3s;
+  }
+  .footer-col a:hover { color: var(--neon); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-bottom p {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .footer-bottom a { color: var(--electric); text-decoration: none; }
+
+  /* SPORT TYPES BAND */
+  .sports-band {
+    background: var(--graphite);
+    padding: 5rem 5%;
+    position: relative;
+    overflow: hidden;
+  }
+  .sports-band::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(10,132,255,0.05), rgba(0,245,196,0.03), rgba(10,132,255,0.05));
+  }
+  .sports-icons-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 1.5rem;
+    margin-top: 4rem;
+  }
+  .sport-icon-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    padding: 2rem 1rem;
+    text-align: center;
+    cursor: none;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .sport-icon-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(10,132,255,0.1), rgba(0,245,196,0.05));
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .sport-icon-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(10,132,255,0.3);
+    box-shadow: 0 15px 40px rgba(10,132,255,0.12);
+  }
+  .sport-icon-card:hover::before { opacity: 1; }
+  .sport-emoji {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 0.75rem;
+    position: relative; z-index: 1;
+  }
+  .sport-icon-card span:last-child {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    position: relative; z-index: 1;
+    transition: color 0.3s;
+  }
+  .sport-icon-card:hover span:last-child { color: var(--electric-bright); }
+
+  /* MOBILE NAV */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hero-stats { display: none; }
+    .stats-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .projects-masonry { display: flex; flex-direction: column; }
+    .proj-card { min-height: 280px; }
+    .process-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .process-visual { display: none; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .sports-icons-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 600px) {
+    section { padding: 5rem 5%; }
+    .footer-top { grid-template-columns: 1fr; }
+    .sports-icons-grid { grid-template-columns: repeat(3, 1fr); }
+    .services-grid { grid-template-columns: 1fr; }
+  }
+
+  /* GLASSMORPHISM OVERLAY elements */
+  .glass-card {
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+  }
+
+  /* NEON LINE DECORATION */
+  .neon-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--electric), var(--neon), transparent);
+    margin: 2rem 0;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="logo-icon">SEI</div>
+    <div class="logo-text">
+      <span>Sports Experts</span>
+      <span>Infrastructure · Since 2008</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#testimonials">Clients</a></li>
+    <li><a href="#cta" class="nav-cta">Get Quote</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-track-lines"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      India's Premier Sports Infrastructure Partner
+    </div>
+    <h1 class="hero-title">
+      <span class="line-1">Building</span>
+      <span class="line-2">Champions'</span>
+      <span class="line-3">Arenas</span>
+    </h1>
+    <p class="hero-sub">
+      From synthetic turf to world-class athletics tracks — we engineer elite sports environments across India. Turnkey solutions built to international standards.
+    </p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn-primary"><span>Explore Projects</span></a>
+      <a href="#cta" class="btn-ghost">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        Consult Now
+      </a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">500+</div>
+      <div class="hero-stat-label">Projects Done</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">18+</div>
+      <div class="hero-stat-label">States Covered</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">15yr</div>
+      <div class="hero-stat-label">Experience</div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Synthetic Turf Football Pitches
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Rubberized Athletic Tracks
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Indoor Sports Flooring
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Badminton Court Construction
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Pickleball Courts
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Futsal Arenas
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Multi-Sport Complexes
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Stadium Lighting Systems
+    </div>
+    <!-- Duplicate for seamless loop -->
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Synthetic Turf Football Pitches
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Rubberized Athletic Tracks
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Indoor Sports Flooring
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Badminton Court Construction
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Pickleball Courts
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Futsal Arenas
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Multi-Sport Complexes
+    </div>
+    <div class="marquee-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+      Stadium Lighting Systems
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-label reveal">Our Expertise</div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:end; margin-bottom:0;">
+    <h2 class="section-title reveal">Precision-Built <em>Sports</em> Infrastructure</h2>
+    <p class="section-desc reveal" style="margin-bottom:0.3rem;">Every facility we build is engineered for elite performance, designed to international standards, and built to last decades.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal" style="transition-delay:0.1s">
+      <div class="service-icon" style="background:linear-gradient(135deg,rgba(10,132,255,0.2),rgba(10,132,255,0.05));">🏟️</div>
+      <div class="service-name">Synthetic Turf Systems</div>
+      <div class="service-desc">FIFA-approved artificial turf for football, hockey, and multi-sport pitches. International-grade infill systems with shock absorption and ball roll characteristics.</div>
+      <div class="service-tags">
+        <span class="tag">FIFA Certified</span>
+        <span class="tag">FIH Approved</span>
+        <span class="tag">UV Resistant</span>
+      </div>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.15s">
+      <div class="service-icon" style="background:linear-gradient(135deg,rgba(0,245,196,0.2),rgba(0,245,196,0.05));">🏃</div>
+      <div class="service-name">Athletic Running Tracks</div>
+      <div class="service-desc">IAAF-certified polyurethane and rubberized tracks. 400m standard layouts with precise lane markings, drainage systems, and sub-base preparation.</div>
+      <div class="service-tags">
+        <span class="tag">IAAF Certified</span>
+        <span class="tag">All-Weather</span>
+        <span class="tag">400M Standard</span>
+      </div>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.2s">
+      <div class="service-icon" style="background:linear-gradient(135deg,rgba(245,200,66,0.2),rgba(245,200,66,0.05));">🏸</div>
+      <div class="service-name">Badminton Courts</div>
+      <div class="service-desc">Synthetic PVC and wooden flooring with optimal shock absorption and surface friction. Complete with proper net posts, lighting, and line markings.</div>
+      <div class="service-tags">
+        <span class="tag">BWF Approved</span>
+        <span class="tag">Anti-Slip</span>
+        <span class="tag">Pro Grade</span>
+      </div>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.25s">
+      <div class="service-icon" style="background:linear-gradient(135deg,rgba(29,185,84,0.2),rgba(29,185,84,0.05));">🎾</div>
+      <div class="service-name">Pickleball Courts</div>
+      <div class="service-desc">Dedicated and multi-use pickleball surfaces. USAPA-compliant dimensions with cushioned acrylic or modular tile systems for indoor and outdoor installations.</div>
+      <div class="service-tags">
+        <span class="tag">USAPA Standard</span>
+        <span class="tag">Cushioned</span>
+        <span class="tag">Modular</span>
+      </div>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.3s">
+      <div class="service-icon" style="background:linear-gradient(135deg,rgba(10,132,255,0.2),rgba(0,245,196,0.05));">⚽</div>
+      <div class="service-name">Futsal Arenas</div>
+      <div class="service-desc">Indoor and outdoor futsal flooring — wood parquet, rubber tiles, or interlocking modular surfaces. Complete arena solutions with seating, fencing, and LED lighting.</div>
+      <div class="service-tags">
+        <span class="tag">FIFA Futsal</span>
+        <span class="tag">Interlocking</span>
+        <span class="tag">Turnkey</span>
+      </div>
+      <div class="service-arrow">→</div>
+    </div>
+    <div class="service-card reveal" style="transition-delay:0.35s">
+      <div class="service-icon" style="background:linear-gradient(135deg,rgba(245,200,66,0.2),rgba(10,132,255,0.05));">🏗️</div>
+      <div class="service-name">Turnkey Complexes</div>
+      <div class="service-desc">End-to-end sports complex development — from site survey and design to construction, lighting, equipment, and commissioning. Single-point accountability.</div>
+      <div class="service-tags">
+        <span class="tag">Design-Build</span>
+        <span class="tag">End-to-End</span>
+        <span class="tag">Maintenance</span>
+      </div>
+      <div class="service-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- SPORT TYPES BAND -->
+<div class="sports-band">
+  <div class="section-label reveal" style="justify-content:center; margin-bottom:0.5rem;">Sports We Serve</div>
+  <h2 class="section-title reveal" style="text-align:center; margin-bottom:0;">Built for Every <em>Champion</em></h2>
+  <div class="sports-icons-grid">
+    <div class="sport-icon-card reveal" style="transition-delay:0.05s"><span class="sport-emoji">⚽</span><span>Football</span></div>
+    <div class="sport-icon-card reveal" style="transition-delay:0.1s"><span class="sport-emoji">🏑</span><span>Hockey</span></div>
+    <div class="sport-icon-card reveal" style="transition-delay:0.15s"><span class="sport-emoji">🏃</span><span>Athletics</span></div>
+    <div class="sport-icon-card reveal" style="transition-delay:0.2s"><span class="sport-emoji">🏸</span><span>Badminton</span></div>
+    <div class="sport-icon-card reveal" style="transition-delay:0.25s"><span class="sport-emoji">🎾</span><span>Pickleball</span></div>
+    <div class="sport-icon-card reveal" style="transition-delay:0.3s"><span class="sport-emoji">⛹️</span><span>Basketball</span></div>
+    <div class="sport-icon-card reveal" style="transition-delay:0.35s"><span class="sport-emoji">🏋️</span><span>Fitness</span></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-inner">
+    <div class="reveal-left">
+      <div class="section-label">Our Impact</div>
+      <h2 class="section-title">Numbers That <em>Define</em> Excellence</h2>
+      <p class="section-desc">
+        Fifteen years of relentless execution across India's sports infrastructure landscape — from school grounds to professional stadiums.
+      </p>
+      <div class="neon-line"></div>
+      <p style="color:var(--muted); font-size:0.8rem; line-height:1.8; margin-top:1rem;">
+        Our projects span government sports authorities, private academies, educational institutions, and corporate wellness facilities across 18+ states.
+      </p>
+    </div>
+    <div class="stats-grid reveal-right">
+      <div class="stat-box">
+        <div class="stat-number"><span class="counter" data-target="500">0</span><span class="stat-unit">+</span></div>
+        <div class="stat-label">Projects Completed</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number"><span class="counter" data-target="18">0</span><span class="stat-unit">+</span></div>
+        <div class="stat-label">States Covered</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number"><span class="counter" data-target="320">0</span><span class="stat-unit">+</span></div>
+        <div class="stat-label">Happy Clients</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number"><span class="counter" data-target="15">0</span><span class="stat-unit">yr</span></div>
+        <div class="stat-label">Industry Experience</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number"><span class="counter" data-target="42">0</span><span class="stat-unit">M+</span></div>
+        <div class="stat-label">Sq Ft Installed</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number"><span class="counter" data-target="98">0</span><span class="stat-unit">%</span></div>
+        <div class="stat-label">Client Satisfaction</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="projects-header">
+    <div>
+      <div class="section-label reveal">Showcase</div>
+      <h2 class="section-title reveal">Landmark <em>Projects</em></h2>
+    </div>
+    <div class="project-filters reveal">
+      <button class="filter-btn active">All</button>
+      <button class="filter-btn">Turf</button>
+      <button class="filter-btn">Track</button>
+      <button class="filter-btn">Courts</button>
+      <button class="filter-btn">Arena</button>
+    </div>
+  </div>
+  <div class="projects-masonry">
+    <!-- Project cards with CSS gradient "images" representing sports surfaces -->
+    <div class="proj-card reveal">
+      <div class="proj-bg" style="background: linear-gradient(135deg, #0a2a0a 0%, #1a4a1a 30%, #0d3d1a 60%, #061a06 100%); background-size: cover;">
+        <!-- Football pitch SVG lines -->
+        <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.4" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
+          <rect x="20" y="30" width="360" height="440" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+          <line x1="20" y1="250" x2="380" y2="250" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+          <circle cx="200" cy="250" r="50" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+          <rect x="120" y="30" width="160" height="70" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+          <rect x="120" y="400" width="160" height="70" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+          <rect x="155" y="30" width="90" height="35" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+          <rect x="155" y="435" width="90" height="35" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="proj-overlay"></div>
+      <div class="proj-glow"></div>
+      <div class="proj-content">
+        <div class="proj-category">Synthetic Turf</div>
+        <div class="proj-name">Jawaharlal Nehru Sports Complex</div>
+        <div class="proj-loc">📍 New Delhi, India</div>
+        <div class="proj-details">
+          <span class="proj-tag">FIFA Grade</span>
+          <span class="proj-tag">11-A-Side</span>
+          <span class="proj-tag">Floodlit</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card reveal" style="transition-delay:0.1s">
+      <div class="proj-bg" style="background: linear-gradient(160deg, #1a0a00 0%, #3d1a00 40%, #cc5500 70%, #ff8800 100%);">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.35" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+          <line x1="0" y1="280" x2="400" y2="280" stroke="white" stroke-width="8"/>
+          <line x1="0" y1="260" x2="400" y2="260" stroke="white" stroke-width="3"/>
+          <line x1="0" y1="240" x2="400" y2="240" stroke="white" stroke-width="3"/>
+          <line x1="0" y1="220" x2="400" y2="220" stroke="white" stroke-width="3"/>
+          <!-- Lane numbers -->
+          <text x="20" y="255" fill="white" font-size="12" opacity="0.8">1</text>
+          <text x="20" y="235" fill="white" font-size="12" opacity="0.8">2</text>
+          <text x="20" y="215" fill="white" font-size="12" opacity="0.8">3</text>
+        </svg>
+      </div>
+      <div class="proj-overlay"></div>
+      <div class="proj-glow"></div>
+      <div class="proj-content">
+        <div class="proj-category">Running Track</div>
+        <div class="proj-name">State Sports Authority Track</div>
+        <div class="proj-loc">📍 Hyderabad, Telangana</div>
+        <div class="proj-details">
+          <span class="proj-tag">400M IAAF</span>
+          <span class="proj-tag">8 Lanes</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card reveal" style="transition-delay:0.15s">
+      <div class="proj-bg" style="background: linear-gradient(160deg, #001a2e 0%, #003366 50%, #0055aa 100%);">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.4" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+          <rect x="30" y="20" width="340" height="260" fill="none" stroke="white" stroke-width="2"/>
+          <rect x="30" y="20" width="170" height="260" fill="none" stroke="white" stroke-width="2"/>
+          <rect x="30" y="100" width="80" height="100" fill="none" stroke="white" stroke-width="2"/>
+          <rect x="290" y="100" width="80" height="100" fill="none" stroke="white" stroke-width="2"/>
+          <circle cx="200" cy="150" r="30" fill="none" stroke="white" stroke-width="2"/>
+          <line x1="200" y1="20" x2="200" y2="280" stroke="white" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="proj-overlay"></div>
+      <div class="proj-glow"></div>
+      <div class="proj-content">
+        <div class="proj-category">Indoor Sports</div>
+        <div class="proj-name">Multiplex Sports Center</div>
+        <div class="proj-loc">📍 Bengaluru, Karnataka</div>
+        <div class="proj-details">
+          <span class="proj-tag">Basketball</span>
+          <span class="proj-tag">Volleyball</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card reveal" style="transition-delay:0.2s">
+      <div class="proj-bg" style="background: linear-gradient(135deg, #1a1a00 0%, #3a3a00 40%, #6a6a00 70%, #aaaa00 100%);">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.5" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+          <rect x="20" y="20" width="360" height="260" fill="none" stroke="white" stroke-width="2.5"/>
+          <rect x="20" y="80" width="360" height="140" fill="none" stroke="white" stroke-width="1.5"/>
+          <line x1="200" y1="20" x2="200" y2="280" stroke="white" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <div class="proj-overlay"></div>
+      <div class="proj-glow"></div>
+      <div class="proj-content">
+        <div class="proj-category">Badminton</div>
+        <div class="proj-name">Elite Badminton Academy</div>
+        <div class="proj-loc">📍 Chennai, Tamil Nadu</div>
+        <div class="proj-details">
+          <span class="proj-tag">BWF Grade</span>
+          <span class="proj-tag">6 Courts</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card reveal" style="transition-delay:0.25s">
+      <div class="proj-bg" style="background: linear-gradient(160deg, #001a10 0%, #00331a 40%, #00aa55 100%);">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.4" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+          <rect x="30" y="30" width="340" height="240" fill="none" stroke="white" stroke-width="2"/>
+          <rect x="30" y="110" width="340" height="80" fill="none" stroke="white" stroke-width="2"/>
+          <line x1="200" y1="30" x2="200" y2="270" stroke="white" stroke-width="2"/>
+          <circle cx="200" cy="150" r="25" fill="none" stroke="white" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="proj-overlay"></div>
+      <div class="proj-glow"></div>
+      <div class="proj-content">
+        <div class="proj-category">Futsal</div>
+        <div class="proj-name">Futsal Premier Arena</div>
+        <div class="proj-loc">📍 Pune, Maharashtra</div>
+        <div class="proj-details">
+          <span class="proj-tag">FIFA Futsal</span>
+          <span class="proj-tag">Turnkey</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="proj-card reveal" style="transition-delay:0.3s">
+      <div class="proj-bg" style="background: linear-gradient(135deg, #1a0a1a 0%, #3a003a 40%, #7700aa 70%, #aa00dd 100%);">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.4" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+          <rect x="30" y="40" width="340" height="220" rx="10" fill="none" stroke="white" stroke-width="2"/>
+          <rect x="90" y="40" width="220" height="220" fill="none" stroke="white" stroke-width="1.5"/>
+          <line x1="200" y1="40" x2="200" y2="260" stroke="white" stroke-width="2"/>
+          <rect x="130" y="100" width="140" height="100" fill="none" stroke="white" stroke-width="1.5"/>
+          <circle cx="200" cy="150" r="20" fill="none" stroke="white" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="proj-overlay"></div>
+      <div class="proj-glow"></div>
+      <div class="proj-content">
+        <div class="proj-category">Multi-Sport</div>
+        <div class="proj-name">Rajiv Gandhi Sports Hub</div>
+        <div class="proj-loc">📍 Ahmedabad, Gujarat</div>
+        <div class="proj-details">
+          <span class="proj-tag">10+ Sports</span>
+          <span class="proj-tag">2 Acres</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-label reveal">Methodology</div>
+  <h2 class="section-title reveal">How We <em>Build</em> Excellence</h2>
+  <div class="process-inner">
+    <div class="process-steps">
+      <div class="step-item reveal">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <div class="step-name">Site Survey & Assessment</div>
+          <div class="step-desc">Comprehensive geotechnical survey, soil analysis, drainage evaluation, and spatial planning to understand the exact requirements of your facility.</div>
+        </div>
+      </div>
+      <div class="step-item reveal" style="transition-delay:0.1s">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <div class="step-name">Design & Engineering</div>
+          <div class="step-desc">CAD-driven layout design, material specification, structural planning, and regulatory compliance documentation for each sport.</div>
+        </div>
+      </div>
+      <div class="step-item reveal" style="transition-delay:0.2s">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <div class="step-name">Sub-base & Infrastructure</div>
+          <div class="step-desc">Precision sub-base construction, drainage layer installation, shock-pad application, and utility routing — the invisible foundation of performance.</div>
+        </div>
+      </div>
+      <div class="step-item reveal" style="transition-delay:0.3s">
+        <div class="step-num">04</div>
+        <div class="step-body">
+          <div class="step-name">Surface Installation</div>
+          <div class="step-desc">Expert installation by certified technicians using premium materials — FIFA, IAAF, BWF-approved products installed with precision tolerances.</div>
+        </div>
+      </div>
+      <div class="step-item reveal" style="transition-delay:0.4s">
+        <div class="step-num">05</div>
+        <div class="step-body">
+          <div class="step-name">QC, Handover & Maintenance</div>
+          <div class="step-desc">Rigorous performance testing, certification assistance, line marking, equipment installation, and comprehensive AMC maintenance programs.</div>
+        </div>
+      </div>
+    </div>
+    <div class="process-visual reveal-right">
+      <div class="process-viz-inner">
+        <div class="viz-court">
+          <div class="viz-circle-large">
+            <div class="viz-dot"></div>
+          </div>
+        </div>
+        <div style="position:absolute; bottom:2rem; left:0; right:0; text-align:center;">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:4px; color:var(--muted);">PRECISION ENGINEERING</div>
+          <div style="font-size:0.7rem; color:var(--electric); letter-spacing:3px; text-transform:uppercase; margin-top:0.3rem;">Every Line. Every Layer. Every Detail.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-label reveal">Client Voices</div>
+  <h2 class="section-title reveal">Trusted by <em>Champions</em></h2>
+  <p class="section-desc reveal" style="margin-bottom:0;">From grassroots academies to national stadiums — here's what our clients say.</p>
+  <div class="testimonials-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-quote">"</div>
+      <div class="testi-text">Sports Experts Infra delivered a world-class synthetic turf for our football academy. The surface quality rivals international stadiums, and the team's professionalism throughout the project was exceptional.</div>
+      <div class="testi-author">
+        <div class="testi-avatar">RK</div>
+        <div>
+          <div class="testi-name">Rajesh Kumar</div>
+          <div class="testi-role">Director, Delhi Football Academy</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal" style="transition-delay:0.1s">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-quote">"</div>
+      <div class="testi-text">Our IAAF-certified running track has transformed our athletes' performance. The sub-base work was immaculate, and the surface has maintained its integrity perfectly through two monsoon seasons.</div>
+      <div class="testi-author">
+        <div class="testi-avatar">SP</div>
+        <div>
+          <div class="testi-name">Sunita Patel</div>
+          <div class="testi-role">Sports Officer, Telangana Athletics Federation</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal" style="transition-delay:0.2s">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-quote">"</div>
+      <div class="testi-text">The badminton court flooring they installed at our facility is outstanding. Perfect slip resistance, excellent shock absorption, and it looks premium. Our national-level players have given rave reviews.</div>
+      <div class="testi-author">
+        <div class="testi-avatar">AM</div>
+        <div>
+          <div class="testi-name">Arjun Menon</div>
+          <div class="testi-role">Coach, Chennai Shuttlers Elite Academy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-box reveal">
+    <div class="section-label" style="justify-content:center; margin-bottom:1rem;">Ready to Build?</div>
+    <h2 class="cta-title">Let's Build Your <br><em>Dream Facility</em></h2>
+    <p class="cta-desc">
+      Whether it's a school ground, private academy, or national stadium — our team is ready to deliver an elite sports infrastructure solution tailored to your vision and budget.
+    </p>
+    <div class="cta-actions">
+      <a href="tel:+919876543210" class="btn-primary"><span>📞 Call Us Now</span></a>
+      <a href="mailto:info@sportsexpertsinfra.com" class="btn-ghost">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Send Enquiry
+      </a>
+    </div>
+    <div style="margin-top:3rem; display:flex; gap:3rem; justify-content:center; flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:1.5rem; color:var(--neon); letter-spacing:2px;">+91 98765 43210</div>
+        <div style="font-size:0.7rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-top:0.2rem;">Call / WhatsApp</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:1.5rem; color:var(--neon); letter-spacing:2px;">info@sportsexpertsinfra.com</div>
+        <div style="font-size:0.7rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-top:0.2rem;">Email Us</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:1.5rem; color:var(--neon); letter-spacing:2px;">PAN INDIA</div>
+        <div style="font-size:0.7rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-top:0.2rem;">18+ States</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo" style="text-decoration:none;">
+        <div class="logo-icon">SEI</div>
+        <div class="logo-text">
+          <span>Sports Experts</span>
+          <span>Infrastructure · Since 2008</span>
+        </div>
+      </a>
+      <p>India's leading turnkey sports infrastructure company. Building elite sports environments across the country since 2008.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-btn">in</a>
+        <a href="#" class="social-btn">tw</a>
+        <a href="#" class="social-btn">ig</a>
+        <a href="#" class="social-btn">yt</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#">Synthetic Turf</a></li>
+        <li><a href="#">Running Tracks</a></li>
+        <li><a href="#">Badminton Courts</a></li>
+        <li><a href="#">Pickleball Courts</a></li>
+        <li><a href="#">Futsal Arenas</a></li>
+        <li><a href="#">Sports Flooring</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Our Projects</a></li>
+        <li><a href="#">Certifications</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="#">New Delhi (HQ)</a></li>
+        <li><a href="#">Mumbai Office</a></li>
+        <li><a href="#">Bengaluru Office</a></li>
+        <li><a href="#">+91 98765 43210</a></li>
+        <li><a href="#">info@sportsexpertsinfra.com</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Sports Experts Infrastructure Pvt. Ltd. All rights reserved.</p>
+    <p>Built for <a href="#">sportsexpertsinfra.com</a> · Privacy Policy · Terms of Service</p>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+  });
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.15;
+    ringY += (mouseY - ringY) * 0.15;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+  document.querySelectorAll('a,button,.service-card,.proj-card,.stat-box,.testi-card,.sport-icon-card,.step-item').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '20px'; cursor.style.height = '20px';
+      ring.style.width = '60px'; ring.style.height = '60px';
+      ring.style.borderColor = 'var(--neon)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '12px'; cursor.style.height = '12px';
+      ring.style.width = '40px'; ring.style.height = '40px';
+      ring.style.borderColor = 'var(--electric)';
+    });
+  });
+
+  // NAV SCROLL
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // SCROLL REVEAL
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+
+  // COUNTER ANIMATION
+  function animateCounter(el) {
+    const target = parseInt(el.dataset.target);
+    const duration = 2000;
+    const start = performance.now();
+    function update(time) {
+      const elapsed = time - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.floor(eased * target);
+      if (progress < 1) requestAnimationFrame(update);
+      else el.textContent = target;
+    }
+    requestAnimationFrame(update);
+  }
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.counter').forEach(animateCounter);
+        counterObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('#stats').forEach(el => counterObserver.observe(el));
+
+  // PROJECT FILTERS
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // PARALLAX on hero elements
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    const heroContent = document.querySelector('.hero-content');
+    if (heroContent && scrollY < window.innerHeight) {
+      heroContent.style.transform = `translateY(${scrollY * 0.3}px)`;
+      heroContent.style.opacity = 1 - (scrollY / window.innerHeight) * 1.5;
+    }
+  });
+</script>
+</body>
+</html>
